@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de Données — Messages de Relance</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #AF0000;
+    --red-light: rgba(175, 0, 0, 0.08);
+    --red-hover: rgba(175, 0, 0, 0.12);
+    --black: #1A1A1A;
+    --gray-bg: #F5F5F5;
+    --gray-border: #E5E5E5;
+    --gray-text: #888;
+    --white: #FFFFFF;
+    --green: #2E7D32;
+    --orange: #E65100;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ========== GATE PAGE ========== */
+  .gate-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .gate-container {
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .gate-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 2px solid var(--red);
+    padding: 6px 16px;
+    margin-bottom: 32px;
+  }
+
+  .gate-title {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .gate-title span { color: var(--red); }
+
+  .gate-subtitle {
+    font-size: 14px;
+    color: var(--gray-text);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .gate-input {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 14px 20px;
+    border: 2px solid var(--gray-border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .gate-input:focus {
+    border-color: var(--red);
+  }
+
+  .gate-input::placeholder {
+    color: #C0C0C0;
+  }
+
+  .gate-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--red);
+    border: none;
+    padding: 16px 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 8px;
+  }
+
+  .gate-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .gate-btn:active { transform: translateY(0); }
+  .gate-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .gate-note {
+    font-size: 11px;
+    color: #BBB;
+    margin-top: 8px;
+  }
+
+  .gate-author {
+    margin-top: 40px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--black);
+  }
+
+  .gate-author span {
+    display: block;
+    font-weight: 400;
+    color: var(--gray-text);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  /* ========== MAIN APP ========== */
+  .app { display: none; min-height: 100vh; }
+  .app.visible { display: block; }
+
+  /* Header */
+  .header {
+    padding: 48px 24px 32px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .header-brand {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .header-user {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-text);
+  }
+
+  .header h1 {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .header h1 span { color: var(--red); }
+
+  .header-desc {
+    font-size: 13px;
+    color: var(--gray-text);
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 8px;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .filter-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--gray-bg);
+    color: var(--black);
+  }
+
+  .filter-btn:hover { background: var(--red-hover); }
+  .filter-btn.active { background: var(--red); color: var(--white); }
+
+  .filter-count {
+    font-weight: 400;
+    opacity: 0.7;
+    margin-left: 4px;
+  }
+
+  /* Situation filter */
+  .situation-bar {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 24px 0;
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .situation-bar.visible { display: flex; }
+
+  .situation-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border: 1.5px solid var(--gray-border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+    color: var(--black);
+  }
+
+  .situation-btn:hover { border-color: var(--red); color: var(--red); }
+  .situation-btn.active { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+  /* Cards */
+  .cards-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    border: 1.5px solid var(--gray-border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    border-color: #CCC;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    user-select: none;
+  }
+
+  .card-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--red);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .card-context {
+    font-size: 11px;
+    color: var(--gray-text);
+    font-weight: 500;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .tag-generique { background: #E3F2FD; color: #1565C0; }
+  .tag-personnalise { background: #FFF3E0; color: #E65100; }
+  .tag-valeur { background: #E8F5E9; color: #2E7D32; }
+  .tag-interdit { background: #FFEBEE; color: #C62828; }
+
+  .tag-relance-1 { background: var(--gray-bg); color: var(--black); }
+  .tag-relance-2 { background: var(--gray-bg); color: var(--black); }
+  .tag-relance-3 { background: var(--gray-bg); color: var(--black); }
+  .tag-relance-4 { background: var(--gray-bg); color: var(--black); }
+
+  .card-chevron {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+    color: #CCC;
+  }
+
+  .card.open .card-chevron { transform: rotate(180deg); color: var(--red); }
+
+  .card-body {
+    display: none;
+    padding: 4px 24px 24px;
+  }
+
+  .card.open .card-body { display: block; }
+
+  .card-section {
+    margin-bottom: 20px;
+  }
+
+  .card-section:last-child { margin-bottom: 0; }
+
+  .card-section-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  /* Message template block */
+  .message-block {
+    background: var(--gray-bg);
+    border-left: 4px solid var(--red);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    font-size: 13px;
+    line-height: 1.8;
+    font-weight: 500;
+    color: var(--black);
+    white-space: pre-wrap;
+  }
+
+  .message-block .variable {
+    background: var(--red-light);
+    color: var(--red);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* Logic block */
+  .logic-block {
+    background: var(--gray-bg);
+    border-radius: 8px;
+    padding: 20px 24px;
+    border: 1.5px solid var(--gray-border);
+  }
+
+  .logic-block p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--black);
+    font-weight: 400;
+  }
+
+  /* Context list */
+  .context-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .context-item {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #555;
+    padding-left: 18px;
+    position: relative;
+  }
+
+  .context-item::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  /* Perso level */
+  .perso-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .perso-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .perso-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gray-border);
+  }
+
+  .perso-dot.filled { background: var(--red); }
+
+  .perso-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-text);
+  }
+
+  /* Warning card (à éviter) */
+  .card.warning { border-color: #FFCDD2; }
+  .card.warning .card-number { background: #C62828; }
+  .card.warning .card-chevron.rotated { color: #C62828; }
+
+  /* Section divider */
+  .section-divider {
+    max-width: 960px;
+    margin: 12px auto 4px;
+    padding: 0 24px;
+  }
+
+  .section-divider-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--gray-border);
+  }
+
+  .section-divider-text {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray-text);
+    white-space: nowrap;
+  }
+
+  /* Principle banner */
+  .principle-banner {
+    max-width: 960px;
+    margin: 0 auto 20px;
+    padding: 0 24px;
+  }
+
+  .principle-inner {
+    background: var(--gray-bg);
+    border-radius: 10px;
+    padding: 24px 28px;
+    border-left: 4px solid var(--red);
+  }
+
+  .principle-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .principle-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.8;
+  }
+
+  /* Fondamentaux section */
+  .fondamentaux {
+    max-width: 960px;
+    margin: 0 auto 28px;
+    padding: 0 24px;
+  }
+
+  .fondamentaux-toggle {
+    font-family: 'Montserrat', sans-serif;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--white);
+    border: 1.5px solid var(--gray-border);
+    border-radius: 10px;
+    padding: 18px 24px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .fondamentaux-toggle:hover { border-color: #CCC; }
+
+  .fondamentaux-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .fondamentaux-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--red);
+    color: var(--white);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .fondamentaux-toggle-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+  }
+
+  .fondamentaux-toggle-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-text);
+    margin-top: 2px;
+  }
+
+  .fondamentaux-chevron {
+    width: 20px;
+    height: 20px;
+    color: #CCC;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .fondamentaux.open .fondamentaux-chevron { transform: rotate(180deg); color: var(--red); }
+
+  .fondamentaux-body {
+    display: none;
+    border: 1.5px solid var(--gray-border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 28px 24px;
+  }
+
+  .fondamentaux.open .fondamentaux-body { display: block; }
+  .fondamentaux.open .fondamentaux-toggle { border-radius: 10px 10px 0 0; }
+
+  .fond-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    align-items: flex-start;
+  }
+
+  .fond-item:last-child { margin-bottom: 0; }
+
+  .fond-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--red-light);
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .fond-content h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+
+  .fond-content p {
+    font-size: 12px;
+    font-weight: 400;
+    color: #666;
+    line-height: 1.7;
+  }
+
+  .fond-highlight {
+    font-weight: 600;
+    color: var(--red);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--gray-text);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* Footer */
+  .footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 56px 24px;
+    text-align: center;
+  }
+
+  .footer p {
+    font-size: 11px;
+    color: #CCC;
+    font-weight: 500;
+  }
+
+  .footer a {
+    color: var(--red);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .gate-title { font-size: 28px; }
+    .header h1 { font-size: 22px; }
+    .card-header { padding: 14px 16px; }
+    .card-body { padding: 0 16px 16px; }
+    .card-tags { display: none; }
+    .filter-btn { font-size: 11px; padding: 7px 12px; }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeIn 0.3s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.3s; }
+  .card:nth-child(7) { animation-delay: 0.35s; }
+  .card:nth-child(8) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- ========== GATE ========== -->
+<div class="gate-page" id="gatePage">
+  <div class="gate-container">
+    <div class="gate-label">Ressource Gratuite</div>
+    <h1 class="gate-title">La Base de Données<br>des <span>Messages de Relance</span></h1>
+    <p class="gate-subtitle">Les messages exacts, la logique derrière chacun, et quand les utiliser — pour ne plus jamais perdre un prospect par manque de suivi.</p>
+    <div class="gate-form">
+      <input type="text" class="gate-input" id="inputPrenom" placeholder="Ton prénom" autocomplete="given-name">
+      <input type="text" class="gate-input" id="inputNom" placeholder="Ton nom" autocomplete="family-name">
+      <button class="gate-btn" id="gateBtn" disabled>Accéder à la base →</button>
+    </div>
+    <p class="gate-note">Tes données ne sont ni stockées ni partagées.</p>
+    <div class="gate-author">
+      Alexia Laneau<br>
+      <span>Get Your Goals Co. — Système Off-Market™</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== APP ========== -->
+<div class="app" id="app">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="header-brand">Get Your Goals Co.</div>
+      <div class="header-user" id="headerUser"></div>
+    </div>
+    <h1>Messages de <span>Relance</span></h1>
+    <p class="header-desc">Chaque message avec sa structure, son contexte d'utilisation et la psychologie derrière. Pas du copier-coller — de la compréhension.</p>
+  </div>
+
+  <!-- Principle -->
+  <div class="principle-banner">
+    <div class="principle-inner">
+      <div class="principle-label">Principe Fondamental</div>
+      <p class="principle-text">Une bonne relance montre à la personne que tu l'as écoutée. Tu parles de LUI, pas de toi. Tu rebondis sur SES frustrations, SES objectifs — pas sur ton Loom ou ton offre.</p>
+    </div>
+  </div>
+
+  <!-- Fondamentaux -->
+  <div class="fondamentaux" id="fondamentaux" onclick="this.classList.toggle('open')">
+    <div class="fondamentaux-toggle">
+      <div class="fondamentaux-toggle-left">
+        <div class="fondamentaux-icon">📐</div>
+        <div>
+          <div class="fondamentaux-toggle-title">La logique fondamentale des relances</div>
+          <div class="fondamentaux-toggle-sub">Les 8 règles à connaître avant d'envoyer un seul message</div>
+        </div>
+      </div>
+      <svg class="fondamentaux-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 8l5 5 5-5"/>
+      </svg>
+    </div>
+    <div class="fondamentaux-body">
+      <div class="fond-item">
+        <div class="fond-num">1</div>
+        <div class="fond-content">
+          <h3>Parle de LUI, pas de toi</h3>
+          <p>La majorité des gens relancent en parlant de leur Loom, de leur offre, de leur service. Le prospect s'en fout. Rebondis sur <span class="fond-highlight">ses</span> frustrations, <span class="fond-highlight">ses</span> objectifs, ce que <span class="fond-highlight">lui</span> t'a dit. C'est là qu'il a envie de te répondre.</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">2</div>
+        <div class="fond-content">
+          <h3>70% des calls viennent d'une relance</h3>
+          <p>70% des conversations qui ont mené à un call et à une vente contenaient des relances. Le scénario "premier message → call → closing" en prospection froide n'existe quasiment jamais.</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">3</div>
+        <div class="fond-content">
+          <h3>Les gens ne t'ignorent pas — ils oublient</h3>
+          <p>80% des gens qui ne répondent pas ne le font pas parce qu'ils s'en foutent. Ils ont ouvert ton message dans le rush, se sont dit "je répondrai plus tard", et ont zappé. Le relancer, c'est lui rendre service — ce serait égoïste de ne pas le faire si tu sais que tu peux l'aider.</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">4</div>
+        <div class="fond-content">
+          <h3>Ne jamais envoyer de lien sans permission</h3>
+          <p>Tu ne balances jamais un lien non sollicité — vidéo, post, article. Tu crées l'envie d'abord, tu proposes de l'envoyer, et tu attends le "oui". C'est cohérent avec le principe de parler de lui, pas de toi.</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">5</div>
+        <div class="fond-content">
+          <h3>Maximum 4 relances, minimum 2</h3>
+          <p>Sur LinkedIn, tu relances entre 2 et 4 fois maximum. En dessous de 2, tu laisses de l'argent sur la table. Au-dessus de 4, tu deviens le "Clément Chaplin" de quelqu'un — et personne ne veut être ce mec.</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">6</div>
+        <div class="fond-content">
+          <h3>Adapte le timing au profil</h3>
+          <p>Plus le profil est corpo / CA élevé, plus tu espaces. <span class="fond-highlight">Freelance</span> → première relance à J+3. <span class="fond-highlight">C-level / CEO</span> → première relance à J+14. Ensuite, tu doubles le délai à chaque relance. Un CTO est sur LinkedIn une fois par semaine — si tu le bombardes toute la semaine, il ouvrira ton message et pensera "le chiant".</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">7</div>
+        <div class="fond-content">
+          <h3>Tous les leads ne se valent pas</h3>
+          <p>Les prospects ultra-qualifiés méritent que tu te creuses le cerveau — relance personnalisée, rebond sur la conversation, recherche de la bonne logique. Les leads classiques ? Un message générique suffit. Ne passe pas 8 ans à vouloir relancer quelqu'un qui n'est pas une dinguerie.</p>
+        </div>
+      </div>
+      <div class="fond-item">
+        <div class="fond-num">8</div>
+        <div class="fond-content">
+          <h3>Organise-toi ou tu oublieras</h3>
+          <p>Mets une <span class="fond-highlight">étoile</span> sur LinkedIn et un <span class="fond-highlight">drapeau</span> sur Instagram pour marquer les prospects en attente. Dédie des jours à la relance (lundi et jeudi). Chaque jour de prospection, prends 10 minutes pour remonter tes conversations et relancer tous ceux qui sont à +3 jours. La relance, c'est juste de l'organisation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all">Tous<span class="filter-count" id="countAll"></span></button>
+    <button class="filter-btn" data-filter="generique">Génériques<span class="filter-count" id="countGenerique"></span></button>
+    <button class="filter-btn" data-filter="personnalise">Personnalisés<span class="filter-count" id="countPersonnalise"></span></button>
+    <button class="filter-btn" data-filter="valeur">Avec Valeur<span class="filter-count" id="countValeur"></span></button>
+    <button class="filter-btn" data-filter="interdit">À Éviter<span class="filter-count" id="countInterdit"></span></button>
+  </div>
+
+  <!-- Situation filters -->
+  <div class="situation-bar" id="situationBar">
+    <button class="situation-btn" data-situation="jamais-repondu">N'a jamais répondu</button>
+    <button class="situation-btn" data-situation="conversation-chaude">Conversation chaude puis silence</button>
+    <button class="situation-btn" data-situation="reflechit">Dit qu'il réfléchit</button>
+    <button class="situation-btn" data-situation="loom-vu">Loom vu sans réponse</button>
+    <button class="situation-btn" data-situation="ghost">Ghost après échange</button>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards-container" id="cardsContainer">
+    <!-- Cards are injected by JS -->
+  </div>
+
+  <div class="footer">
+    <p>Créé par <a href="#">Alexia Laneau</a> — Get Your Goals Co.</p>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+// Placeholder data — Alex will replace with her actual messages
+const messages = [
+  {
+    id: 1,
+    name: "La Remontée Simple",
+    category: "generique",
+    situations: ["jamais-repondu"],
+    relanceNum: 1,
+    context: "Premier message ignoré — tu veux juste remonter dans la conversation",
+    persoLevel: 1,
+    template: "Hello <span class='variable'>[Prénom]</span>, est-ce que tu as pu voir mon précédent message ? 😁",
+    logic: "L'objectif n'est pas d'avoir une réponse ici. C'est juste de faire remonter la conversation dans ses notifications. La plupart des gens oublient, ne voient pas, ou ouvrent et zappent. Ce message est un simple rappel de ton existence.",
+    when: [
+      "Le prospect n'a jamais répondu à ton premier message",
+      "Tu n'as pas eu d'échange préalable",
+      "Tu ne connais pas encore ses frustrations ou objectifs"
+    ]
+  },
+  {
+    id: 2,
+    name: "L'Échelle 🪜",
+    category: "generique",
+    situations: ["jamais-repondu", "conversation-chaude"],
+    relanceNum: 1,
+    context: "Message léger pour remonter dans la conversation avec humour",
+    persoLevel: 1,
+    template: "🪜 Je te mets une petite échelle histoire de remonter dans ta conversation 😁, ahah",
+    logic: "L'humour crée une rupture de pattern. Le prospect reçoit 50 messages génériques — celui-ci le fait sourire. Il se rappelle de la conversation, la relit, et souvent répond ne serait-ce que pour dire \"sympa la relance\". C'est une porte d'entrée sans pression.",
+    when: [
+      "Tu veux relancer sans paraître lourd",
+      "Premier ou deuxième message de relance",
+      "Fonctionne avec tous les profils"
+    ]
+  },
+  {
+    id: 3,
+    name: "Le Rebond sur Son Objectif",
+    category: "personnalise",
+    situations: ["conversation-chaude", "loom-vu"],
+    relanceNum: 2,
+    context: "Le prospect t'a partagé un objectif ou un chiffre — tu rebondis dessus",
+    persoLevel: 3,
+    template: "Hello <span class='variable'>[Prénom]</span>, je reviens sur ton objectif <span class='variable'>[objectif qu'il t'a donné]</span>.\nTu as mis <span class='variable'>[élément particulier]</span> en place pour y arriver ?",
+    logic: "Tu montres que tu l'as ÉCOUTÉ. Tu ne parles pas de ton Loom, de ton offre, de toi. Tu lui parles de LUI et de ce qui le préoccupe. En citant un élément précis, tu prouves que tu as vraiment suivi sa situation — pas juste un copier-coller. C'est là qu'il a envie de te répondre.",
+    when: [
+      "Il t'a donné un objectif chiffré ou une ambition claire",
+      "La conversation était engagée avant le silence",
+      "Le Loom a été vu mais sans réponse"
+    ]
+  },
+  {
+    id: 4,
+    name: "Le Rebond sur Sa Frustration",
+    category: "personnalise",
+    situations: ["conversation-chaude", "loom-vu", "ghost"],
+    relanceNum: 2,
+    context: "Il t'a partagé une frustration ou un problème — tu rebondis dessus",
+    persoLevel: 3,
+    template: "Hey <span class='variable'>[Prénom]</span>, tu me parlais de <span class='variable'>[frustration qu'il t'a partagée]</span> la dernière fois.\n\nComment ça avance de ton côté ?",
+    logic: "Même principe que le rebond objectif, mais en touchant la douleur plutôt que l'aspiration. Les gens sont souvent plus réactifs à ce qui les fait souffrir qu'à ce qu'ils espèrent. En montrant que tu te souviens de leur problème, tu crées un lien de confiance immédiat.",
+    when: [
+      "Il t'a partagé un point de douleur spécifique",
+      "Il a évoqué un blocage dans son business",
+      "La conversation était plutôt froide ou hésitante avant le silence"
+    ]
+  },
+  {
+    id: 5,
+    name: "Le Ghost Humoristique",
+    category: "personnalise",
+    situations: ["ghost"],
+    relanceNum: 2,
+    context: "Le prospect a posté du contenu mais ne t'a pas répondu — tu joues la carte de l'humour",
+    persoLevel: 2,
+    template: "Hello <span class='variable'>[Prénom]</span>, J'ai vu que tu avais posté... et aussi que tu m'as ghosté 😢 ahah\n\nPlus sérieusement, <span class='variable'>[rebond léger sur la conversation précédente]</span>",
+    logic: "Les gens ne VEULENT pas ghoster. Ils culpabilisent. En le nommant avec humour tout en montrant que tu suis son activité, tu déclenches une réaction de type \"ah non non, rien à voir, désolé !\" — ils se justifient et tu reprends le dessus sur la conversation. ⚠️ Ne fonctionne QUE si la conversation était chaleureuse avant le silence ET si le prospect a posté récemment.",
+    when: [
+      "Le prospect a publié du contenu récemment mais ne t'a pas répondu",
+      "La conversation allait bien — le ton était sympa, ouvert",
+      "Tu sens que la personne a oublié, pas qu'elle t'a ignoré",
+      "Ne PAS utiliser si la conversation était froide"
+    ]
+  },
+  {
+    id: 6,
+    name: "La Relance Valeur — Contenu",
+    category: "valeur",
+    situations: ["jamais-repondu", "conversation-chaude", "ghost"],
+    relanceNum: 3,
+    context: "Tu proposes du contenu pertinent lié à sa situation — sans envoyer le lien",
+    persoLevel: 2,
+    template: "Hey <span class='variable'>[Prénom]</span>, j'ai pensé à toi, j'ai fait une vidéo il y a quelques jours, elle pourrait clairement t'être utile au vu de <span class='variable'>[frustration qu'il t'a partagée]</span>\n\nSi ça te tente je te l'envoie.",
+    logic: "Tu relances sans rien imposer. Tu crées l'envie en connectant ton contenu à SA situation, et tu lui laisses le choix de dire oui. Jamais de lien non sollicité — tu proposes, tu attends la permission. Au pire, le prospect ne répond pas et tu sais que c'est mort. Au mieux, il dit oui, consomme le contenu, voit ton expertise, et revient.",
+    when: [
+      "Tu as déjà relancé 1 ou 2 fois sans réponse",
+      "Tu as un contenu (vidéo, post, article) pertinent pour sa situation",
+      "Fonctionne comme avant-dernière ou dernière relance"
+    ]
+  },
+  {
+    id: 7,
+    name: "La Relance Valeur — Post LinkedIn",
+    category: "valeur",
+    situations: ["conversation-chaude", "ghost"],
+    relanceNum: 3,
+    context: "Tu proposes un post LinkedIn pertinent — ⚠️ à utiliser avec précaution",
+    persoLevel: 2,
+    template: "Hey <span class='variable'>[Prénom]</span>, j'ai publié un post cette semaine qui colle exactement à ce que tu me disais sur <span class='variable'>[frustration partagée]</span>.\n\nJe pense que ça pourrait te débloquer, tu veux que je te l'envoie ?",
+    logic: "Un post LinkedIn a moins de valeur perçue qu'une vidéo ou un article. Cette relance ne fonctionne QUE si le post répond à 100% à une frustration partagée ou à la conversation en cours. Sinon, ne l'envoie pas — ça dilue ta crédibilité. Même règle : jamais de lien direct, tu proposes d'abord.",
+    when: [
+      "Le post colle à 100% à une frustration partagée ou à la conversation en cours",
+      "⚠️ Si le post est vaguement lié, NE PAS utiliser cette relance",
+      "Toujours proposer d'envoyer le lien, jamais l'envoyer directement"
+    ]
+  },
+  {
+    id: 8,
+    name: "Le Commentaire + DM",
+    category: "personnalise",
+    situations: ["jamais-repondu", "ghost"],
+    relanceNum: 2,
+    context: "Tu commentes son post de manière désintéressée, puis tu rebondis en DM",
+    persoLevel: 2,
+    template: "<em>Étape 1 :</em> Commente son post avec un avis pertinent et désintéressé (PAS de promo).\n\n<em>Étape 2 (en DM) :</em> Hey <span class='variable'>[Prénom]</span>, j'ai vu que t'avais posté sur <span class='variable'>[sujet]</span> — et à moi tu m'as pas répondu 😂\n\nJ'espère que je ne le prends pas pour moi, haha",
+    logic: "Le commentaire te rend visible sans être intrusif. Tu apparais dans ses notifications de manière positive (tu valorises son contenu). Ensuite, le DM avec humour crée un contraste — tu es à la fois quelqu'un qui apporte de la valeur ET qui ne se prend pas au sérieux. Le prospect culpabilise un peu et répond.",
+    when: [
+      "Le prospect publie du contenu sur LinkedIn/Insta",
+      "Tu veux relancer sans envoyer un énième DM",
+      "Le commentaire doit être DÉSINTÉRESSÉ — un vrai avis, pas de la promo"
+    ]
+  },
+  // À ÉVITER
+  {
+    id: 9,
+    name: "Le GIF Pablo Escobar / Mister Bean",
+    category: "interdit",
+    situations: [],
+    relanceNum: 0,
+    context: "Envoyer un GIF \"drôle\" pour relancer",
+    persoLevel: 0,
+    template: "<span style='color:#C62828;'>❌ GIF de Pablo Escobar qui attend sur un banc\n❌ GIF de Mister Bean\n❌ GIF de Drake\n❌ Tout GIF \"humoristique\" envoyé comme relance</span>",
+    logic: "Tout le monde envoie les mêmes. Le prospect en reçoit 10 par semaine. C'est devenu un signal immédiat de prospection automatisée bas de gamme. Tu passes pour un bot, pas pour un humain qui s'intéresse à lui.",
+    when: [
+      "Jamais. Point final.",
+      "Surtout pas si tu en as déjà envoyé un dans la même conversation",
+      "Encore moins en 2ème ou 3ème relance"
+    ]
+  },
+  {
+    id: 10,
+    name: "Le Point d'Interrogation",
+    category: "interdit",
+    situations: [],
+    relanceNum: 0,
+    context: "Envoyer juste \"?\" comme message de relance",
+    persoLevel: 0,
+    template: "<span style='color:#C62828;'>❌ ?</span>",
+    logic: "C'est le message que tu envoies à ta copine quand elle ne te répond pas — pas à un prospect professionnel. Ça ne donne aucune raison de répondre, ça ne montre aucun intérêt pour la personne, et ça donne l'impression que tu es agacé qu'on ne t'ait pas répondu.",
+    when: [
+      "Jamais en prospection professionnelle",
+      "Ça ne crée aucune valeur, aucune curiosité, aucune envie de répondre"
+    ]
+  },
+  {
+    id: 11,
+    name: "Le Squelette / \"T'es pas mort ?\"",
+    category: "interdit",
+    situations: [],
+    relanceNum: 0,
+    context: "Messages du type \"j'espère que t'es pas mort\" ou squelette emoji",
+    persoLevel: 0,
+    template: "<span style='color:#C62828;'>❌ \"J'espère que t'es pas mort(e) mon loup 💀\"\n❌ \"Oh là, tu t'es fait kidnapper ou tu veux juste pas me répondre ?\"</span>",
+    logic: "Aucun prospect n'a envie de recevoir ça. C'est gênant, intrusif, et souvent mal genré. Tu ne crées ni confiance, ni envie de répondre — juste un malaise. La personne screenshot ton message et le partage en mode \"regardez ce que j'ai reçu\".",
+    when: [
+      "Jamais",
+      "Surtout pas si tu ne connais même pas la personne",
+      "Double ❌ si tu ne connais pas le genre de la personne"
+    ]
+  },
+  {
+    id: 12,
+    name: "Le Bombardement Multi-Plateforme",
+    category: "interdit",
+    situations: [],
+    relanceNum: 0,
+    context: "Relancer sur LinkedIn, Insta, WhatsApp et email simultanément",
+    persoLevel: 0,
+    template: "<span style='color:#C62828;'>❌ LinkedIn → pas de réponse\n❌ Insta → \"Hey, t'as vu mon message LinkedIn ?\"\n❌ WhatsApp → \"Je t'ai contacté partout...\"\n❌ Email → \"Suite à mes messages...\"</span>",
+    logic: "Quand quelqu'un te dit textuellement qu'il n'est pas intéressé, on arrête. Tout court. Et même sans refus explicite, bombarder quelqu'un sur toutes ses plateformes, c'est du harcèlement, pas de la relance. Tu grilles ta réputation et celle de tout ton secteur.",
+    when: [
+      "Jamais — surtout pas après un refus explicite",
+      "Si quelqu'un dit \"non merci\", c'est terminé",
+      "Tant que quelqu'un ne t'a pas dit qu'il n'est pas intéressé, tu peux relancer — mais sur UNE seule plateforme"
+    ]
+  },
+  {
+    id: 13,
+    name: "Le Prénom Seul",
+    category: "interdit",
+    situations: [],
+    relanceNum: 0,
+    context: "Envoyer juste le prénom de la personne comme relance",
+    persoLevel: 0,
+    template: "<span style='color:#C62828;'>❌ \"Thomas\"</span>",
+    logic: "C'est l'équivalent du point d'interrogation mais en encore plus passif-agressif. Ça donne l'impression que tu interpelles la personne comme un prof qui veut la reprendre en classe. Zéro valeur, zéro envie de répondre, 100% malaise.",
+    when: [
+      "Jamais",
+      "Le prospect ne te doit rien — ce n'est pas ton élève"
+    ]
+  },
+  {
+    id: 14,
+    name: "Le Matraquage — +5 relances en 15 jours",
+    category: "interdit",
+    situations: [],
+    relanceNum: 0,
+    context: "Envoyer plus de 5 messages de relance en moins de 15 jours",
+    persoLevel: 0,
+    template: "<span style='color:#C62828;'>❌ J+0 → Premier message\n❌ J+2 → Relance 1\n❌ J+4 → Relance 2\n❌ J+7 → Relance 3\n❌ J+10 → Relance 4\n❌ J+13 → Relance 5\n= 6 messages en 13 jours → TROP</span>",
+    logic: "Même avec les meilleurs messages du monde, si tu en envoies plus de 5 en 15 jours, tu deviens le mec dont on parle en screenshot dans les groupes WhatsApp. Il vaut mieux que ça se fasse moins vite et que ça se fasse, que ça ne se fasse pas du tout. Respecte le temps de la personne en face.",
+    when: [
+      "Jamais — respecte les délais entre chaque relance",
+      "Double le délai à chaque relance : J+3, J+6, J+12, J+24",
+      "Si tu sens que tu en as envoyé trop, arrête et laisse respirer"
+    ]
+  }
+];
+
+// ========== GATE LOGIC ==========
+const inputPrenom = document.getElementById('inputPrenom');
+const inputNom = document.getElementById('inputNom');
+const gateBtn = document.getElementById('gateBtn');
+const gatePage = document.getElementById('gatePage');
+const app = document.getElementById('app');
+
+function checkGate() {
+  gateBtn.disabled = !(inputPrenom.value.trim() && inputNom.value.trim());
+}
+
+inputPrenom.addEventListener('input', checkGate);
+inputNom.addEventListener('input', checkGate);
+
+inputPrenom.addEventListener('keydown', (e) => { if (e.key === 'Enter') inputNom.focus(); });
+inputNom.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !gateBtn.disabled) enterApp(); });
+
+gateBtn.addEventListener('click', enterApp);
+
+const SUPABASE_URL = 'https://yxbqejsbomhotpencrvt.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4YnFlanNib21ob3RwZW5jcnZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1MTM0NDUsImV4cCI6MjA4OTA4OTQ0NX0.saZA4iAaq3dhqBZd3BM2SS0EU271oP4ENJ4Vt1eZLaw';
+
+function enterApp() {
+  const prenom = inputPrenom.value.trim();
+  const nom = inputNom.value.trim();
+
+  // Envoi à Supabase (non-bloquant)
+  fetch(SUPABASE_URL + '/rest/v1/relance_leads', {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify({ prenom: prenom, nom: nom })
+  }).catch(() => {});
+
+  document.getElementById('headerUser').textContent = prenom + ' ' + nom;
+  gatePage.style.display = 'none';
+  app.classList.add('visible');
+  renderCards();
+  updateCounts();
+}
+
+// ========== FILTERS ==========
+let activeFilter = 'all';
+let activeSituation = null;
+
+document.getElementById('filterBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.filter;
+  activeSituation = null;
+  document.querySelectorAll('.situation-btn').forEach(b => b.classList.remove('active'));
+  
+  const sitBar = document.getElementById('situationBar');
+  sitBar.classList.toggle('visible', activeFilter !== 'interdit');
+  
+  renderCards();
+});
+
+document.getElementById('situationBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.situation-btn');
+  if (!btn) return;
+  
+  if (btn.classList.contains('active')) {
+    btn.classList.remove('active');
+    activeSituation = null;
+  } else {
+    document.querySelectorAll('.situation-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeSituation = btn.dataset.situation;
+  }
+  renderCards();
+});
+
+// ========== RENDER ==========
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  let filtered = messages;
+  
+  if (activeFilter !== 'all') {
+    filtered = filtered.filter(m => m.category === activeFilter);
+  }
+  
+  if (activeSituation) {
+    filtered = filtered.filter(m => m.situations.includes(activeSituation));
+  }
+  
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state">Aucun message pour cette combinaison de filtres.</div>';
+    return;
+  }
+  
+  container.innerHTML = filtered.map((m, i) => {
+    const categoryTag = {
+      generique: '<span class="card-tag tag-generique">Générique</span>',
+      personnalise: '<span class="card-tag tag-personnalise">Personnalisé</span>',
+      valeur: '<span class="card-tag tag-valeur">Valeur</span>',
+      interdit: '<span class="card-tag tag-interdit">À Éviter</span>'
+    }[m.category];
+    
+    const relanceTag = m.relanceNum > 0 
+      ? `<span class="card-tag tag-relance-${m.relanceNum}">Relance ${m.relanceNum}</span>` 
+      : '';
+    
+    const persoHTML = m.category !== 'interdit' ? `
+      <div class="card-section">
+        <div class="card-section-label">Niveau de personnalisation</div>
+        <div class="perso-indicator">
+          <div class="perso-dots">
+            ${[1,2,3].map(n => `<div class="perso-dot${n <= m.persoLevel ? ' filled' : ''}"></div>`).join('')}
+          </div>
+          <div class="perso-label">${['', 'Copier-coller', 'Adapter légèrement', 'Réécrire à chaque fois'][m.persoLevel]}</div>
+        </div>
+      </div>
+    ` : '';
+    
+    return `
+      <div class="card${m.category === 'interdit' ? ' warning' : ''}" onclick="this.classList.toggle('open')">
+        <div class="card-header">
+          <div class="card-number">${m.category === 'interdit' ? '✕' : i + 1}</div>
+          <div class="card-meta">
+            <div class="card-name">${m.name}</div>
+            <div class="card-context">${m.context}</div>
+          </div>
+          <div class="card-tags">
+            ${categoryTag}
+            ${relanceTag}
+          </div>
+          <svg class="card-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 8l5 5 5-5"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="card-section-label">${m.category === 'interdit' ? 'Exemples à ne pas reproduire' : 'Message Template'}</div>
+            <div class="message-block">${m.template}</div>
+          </div>
+          <div class="card-section">
+            <div class="card-section-label">Pourquoi ça ${m.category === 'interdit' ? 'ne ' : ''}fonctionne${m.category === 'interdit' ? ' pas' : ''}</div>
+            <div class="logic-block"><p>${m.logic}</p></div>
+          </div>
+          <div class="card-section">
+            <div class="card-section-label">${m.category === 'interdit' ? 'Règle' : 'Quand l\'utiliser'}</div>
+            <div class="context-list">
+              ${m.when.map(w => `<div class="context-item">${w}</div>`).join('')}
+            </div>
+          </div>
+          ${persoHTML}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateCounts() {
+  document.getElementById('countAll').textContent = ' · ' + messages.length;
+  document.getElementById('countGenerique').textContent = ' · ' + messages.filter(m => m.category === 'generique').length;
+  document.getElementById('countPersonnalise').textContent = ' · ' + messages.filter(m => m.category === 'personnalise').length;
+  document.getElementById('countValeur').textContent = ' · ' + messages.filter(m => m.category === 'valeur').length;
+  document.getElementById('countInterdit').textContent = ' · ' + messages.filter(m => m.category === 'interdit').length;
+}
+
+// Show situation bar by default
+document.getElementById('situationBar').classList.add('visible');
+</script>
+
+</body>
+</html>
